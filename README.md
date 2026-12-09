@@ -12,26 +12,22 @@
 
 所有数据保存在浏览器 `localStorage`，不发起任何网络请求，无账号、无订阅、无密钥。
 
-## 已验证的构建产物
+## 构建产物（已验证）
 
-- `artifacts/HeartLab-Web.zip`：由 GitHub Actions 在 `ubuntu-latest` 上编译，下载解压后双击 `index.html` 即可离线使用。
-- `ios/`：WKWebView 壳工程，使用 XcodeGen + Xcode 打包未签名 IPA。
+- `artifacts/HeartLab-Replica.ipa`：macos-latest 上编译的未签名 IPA，已内置完整 web 资源（WKWebView 本地加载）。
+- `artifacts/HeartLab-Web.zip`：ubuntu-latest 上编译的离线 Web 应用，下载解压后双击 `index.html` 即可离线使用。
+- 成功构建记录：[Run #9](https://github.com/wxwqfzk/heartlab-replica-ios/actions/runs/48281434801)
 
-## IPA 构建状态
+未签名 IPA 需通过 AltStore / Sideloadly 等工具侧载；正式签名需提供 Apple 开发者证书和描述文件。
 
-当前 GitHub 账户的托管 macOS 运行器不可用：`macos-14` 直接报 `The configuration 'macos-14-arm64-us-default' is not supported`；`macos-latest` / `macos-13` 虽分配了 runner 但始终无法启动任务（Usage 显示 0s，日志停在 `Waiting for a runner to pick up this job`）。因此本仓库尚未产出 IPA。
+## 构建排查记录
 
-如需 IPA，请在具备可用 macOS 运行器的账户中重新运行 `.github/workflows/build.yml`，或在本地 Mac 上执行：
+早期 `macos-14` 报 `The configuration 'macos-14-arm64-us-default' is not supported`；`macos-latest` / `macos-13` 曾分配 runner 但任务未启动（Usage 0s）。重试后 `macos-latest` 正常启动。这不是仓库私有或额度不足：仓库为 public，公开仓库标准 runner 免费，账户当时 Actions 用量为 $0 / $12 包含额度。
 
-```bash
-cd ios
-xcodegen generate
-xcodebuild -project HeartLab.xcodeproj -scheme HeartLab -configuration Release \
-  -destination 'generic/platform=iOS' -derivedDataPath build \
-  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build
-```
+随后修复两处打包问题：
 
-未签名 IPA 需通过 AltStore / Sideloadly 等工具侧载。
+1. `.app` 产物查找改为不限深度的 `find`
+2. web 资源先复制进 `ios/HeartLab/web`，并在打包时校验 `web/index.html`
 
 ## 源码
 

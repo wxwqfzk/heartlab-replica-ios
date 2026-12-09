@@ -1,0 +1,47 @@
+name: HeartLab
+options:
+  bundleIdPrefix: com.heartlab
+  deploymentTarget: "15.0"
+  groupSortPosition: top
+  createIntermediateGroups: true
+targets:
+  HeartLab:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: HeartLab
+        excludes:
+          - "**/.DS_Store"
+    resources:
+      - path: ../web
+        type: folder
+    info:
+      path: HeartLab/Info.plist
+      properties:
+        CFBundleDisplayName: HeartLab
+        CFBundleName: HeartLab
+        CFBundleIdentifier: com.heartlab.replica
+        CFBundleShortVersionString: 1.0.0
+        CFBundleVersion: 1
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: false
+    settings:
+      configs:
+        Release:
+          CODE_SIGNING_ALLOWED: NO
+          CODE_SIGNING_REQUIRED: NO
+          CODE_SIGN_IDENTITY: ""
+          PROVISIONING_PROFILE_SPECIFIER: ""
+          SWIFT_VERSION: "5.0"
+          TARGETED_DEVICE_FAMILY: "1,2"
+        Debug:
+          CODE_SIGNING_ALLOWED: NO
+          CODE_SIGNING_REQUIRED: NO
+          CODE_SIGN_IDENTITY: ""
+          PROVISIONING_PROFILE_SPECIFIER: ""
+          SWIFT_VERSION: "5.0"
+          TARGETED_DEVICE_FAMILY: "1,2"

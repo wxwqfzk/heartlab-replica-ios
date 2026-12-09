@@ -1,0 +1,64 @@
+name: Build HeartLab IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project HeartLab.xcodeproj \
+            -scheme HeartLab \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' \
+            PROVISIONING_PROFILE_SPECIFIER='' \
+            build
+
+      - name: Package IPA
+        run: |
+          set -e
+          APP="$(find ios/build/Build/Products -maxdepth 2 -name HeartLab.app -type d | head -n 1)"
+          test -n "$APP"
+          rm -rf Payload
+          mkdir -p Payload artifacts
+          cp -R "$APP" Payload/HeartLab.app
+          zip -qry HeartLab-Replica.ipa Payload
+          cp HeartLab-Replica.ipa artifacts/HeartLab-Replica.ipa
+          ls -lh HeartLab-Replica.ipa
+
+      - name: Commit build artifact
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f artifacts/HeartLab-Replica.ipa
+          if git diff --cached --quiet; then
+            echo "No artifact changes"
+          else
+            git commit -m "build: unsigned IPA [skip ci]"
+            git push
+          fi

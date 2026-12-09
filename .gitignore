@@ -1,0 +1,4 @@
+ios/build/
+ios/HeartLab.xcodeproj/
+*.xcuserdatad
+.DS_Store

@@ -47,8 +47,8 @@ jobs:
 
   ios:
     needs: web
-    runs-on: macos-13
-    timeout-minutes: 15
+    runs-on: macos-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -83,7 +83,7 @@ jobs:
           APP="$(find ios/build/Build/Products -maxdepth 2 -name HeartLab.app -type d | head -n 1)"
           test -n "$APP"
           rm -rf Payload
-          mkdir -p Payload artifacts
+          mkdir -p artifacts
           cp -R "$APP" Payload/HeartLab.app
           zip -qry HeartLab-Replica.ipa Payload
           cp HeartLab-Replica.ipa artifacts/HeartLab-Replica.ipa

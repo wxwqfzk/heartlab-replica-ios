@@ -55,6 +55,14 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Stage web resources into app project
+        run: |
+          set -e
+          rm -rf ios/HeartLab/web
+          mkdir -p ios/HeartLab/web
+          cp -R web/. ios/HeartLab/web/
+          ls -la ios/HeartLab/web
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
@@ -80,22 +88,28 @@ jobs:
       - name: Package IPA
         run: |
           set -e
-          echo "== build products =="
-          find ios/build -maxdepth 8 -type d -name '*.app' -print 2>/dev/null || true
           echo "== app candidates =="
           APP="$(find ios/build -type d -name 'HeartLab.app' -print -quit 2>/dev/null)"
           echo "APP=[$APP]"
           if [ -z "$APP" ]; then
-            echo "HeartLab.app not found; tree of ios/build/Build/Products:"
-            find ios/build/Build/Products -maxdepth 5 2>/dev/null | head -80 || true
+            find ios/build/Build/Products -maxdepth 6 2>/dev/null | head -80 || true
             exit 1
           fi
+          echo "== bundled resources =="
+          find "$APP" -maxdepth 3 -print | head -40
+          if [ ! -f "$APP/web/index.html" ]; then
+            echo "web resources missing in app bundle; copying now"
+            rm -rf "$APP/web"
+            cp -R web "$APP/web"
+          fi
+          test -f "$APP/web/index.html"
           rm -rf Payload
           mkdir -p Payload artifacts
           cp -R "$APP" Payload/HeartLab.app
           zip -qry HeartLab-Replica.ipa Payload
           cp HeartLab-Replica.ipa artifacts/HeartLab-Replica.ipa
           ls -lh HeartLab-Replica.ipa
+          unzip -l HeartLab-Replica.ipa | head -30
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4

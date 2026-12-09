@@ -14,7 +14,7 @@ targets:
         excludes:
           - "**/.DS_Store"
     resources:
-      - path: ../web
+      - path: HeartLab/web
         type: folder
     info:
       path: HeartLab/Info.plist

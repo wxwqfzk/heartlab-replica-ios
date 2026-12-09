@@ -80,10 +80,18 @@ jobs:
       - name: Package IPA
         run: |
           set -e
-          APP="$(find ios/build/Build/Products -maxdepth 2 -name HeartLab.app -type d | head -n 1)"
-          test -n "$APP"
+          echo "== build products =="
+          find ios/build -maxdepth 8 -type d -name '*.app' -print 2>/dev/null || true
+          echo "== app candidates =="
+          APP="$(find ios/build -type d -name 'HeartLab.app' -print -quit 2>/dev/null)"
+          echo "APP=[$APP]"
+          if [ -z "$APP" ]; then
+            echo "HeartLab.app not found; tree of ios/build/Build/Products:"
+            find ios/build/Build/Products -maxdepth 5 2>/dev/null | head -80 || true
+            exit 1
+          fi
           rm -rf Payload
-          mkdir -p artifacts
+          mkdir -p Payload artifacts
           cp -R "$APP" Payload/HeartLab.app
           zip -qry HeartLab-Replica.ipa Payload
           cp HeartLab-Replica.ipa artifacts/HeartLab-Replica.ipa
